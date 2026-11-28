@@ -9,7 +9,7 @@
 
 特性：
 - 数据源：Gate.io 公开行情接口，免费、无需 key，一次调用拿全量 ticker
-- 信号：24h 涨跌幅 或 24h 振幅 超阈值（每个品种独立阈值，见 watchlist_config.json）
+- 信号：24h 涨跌幅 或 最近 1 小时振幅 超阈值（每个品种独立阈值，见 watchlist_config.json）
 - 邮件：涨跌分组（涨前跌后、涨红跌绿），标注流动性，HTML 格式
 - 全天候：Gate 合约 24/7 交易，无需美股时段判断
 - 零第三方依赖：仅用 Python 标准库
@@ -33,6 +33,7 @@ from email.header import Header
 from email.mime.text import MIMEText
 from urllib import request
 from urllib.error import URLError, HTTPError
+from concurrent.futures import ThreadPoolExecutor
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(BASE_DIR, "watchlist_config.json")
@@ -45,6 +46,7 @@ except Exception:  # noqa: BLE001
     BJ_TZ = timezone(timedelta(hours=8))
 
 API_TICKERS = "https://api.gateio.ws/api/v4/futures/usdt/tickers"
+API_KLINES = "https://api.gateio.ws/api/v4/futures/usdt/candlesticks"
 
 
 # --------------------------------------------------------------------------
@@ -80,6 +82,27 @@ def fetch_tickers():
     return out
 
 
+def fetch_1h_amp(contract):
+    """拉 1m K 线算最近 60 分钟振幅（%），失败返回 None。"""
+    url = "%s?contract=%s&interval=1m&limit=61" % (API_KLINES, contract)
+    try:
+        klines = http_get_json(url)
+    except (URLError, HTTPError, OSError, ValueError):
+        return None
+    if not isinstance(klines, list) or len(klines) < 10:
+        return None
+    highs = [fnum(k.get("h")) for k in klines if isinstance(k, dict)]
+    lows = [fnum(k.get("l")) for k in klines if isinstance(k, dict)]
+    highs = [x for x in highs if x]
+    lows = [x for x in lows if x]
+    if not highs or not lows:
+        return None
+    prev = fnum(klines[0].get("c"))
+    if not prev or prev <= 0:
+        return None
+    return (max(highs) - min(lows)) / prev * 100.0
+
+
 def fmt_volume(v):
     """成交额格式化：返回中文单位字符串。v 单位为 USDT。"""
     if v is None:
@@ -95,24 +118,21 @@ def fmt_volume(v):
 # 告警判定
 # --------------------------------------------------------------------------
 
-def evaluate(item, tk):
+def evaluate(item, tk, amp_1h):
     sym = item["symbol"]
     name = item.get("name", sym)
     grp = item.get("group", "")
     change_thr = item.get("change_pct", 3.0)
-    amp_thr = item.get("amp_pct", 5.0)
+    amp_thr = item.get("amp_pct", 2.5)
 
     last = fnum(tk.get("last"))
     chg = fnum(tk.get("change_percentage"))
-    high = fnum(tk.get("high_24h"))
-    low = fnum(tk.get("low_24h"))
     vol = fnum(tk.get("volume_24h_quote"))
 
     if last is None or last <= 0 or chg is None:
         return None
 
-    prev = last / (1.0 + chg / 100.0) if chg > -99.0 else None
-    amp = ((high - low) / prev * 100.0) if (high is not None and low is not None and prev and prev > 0) else None
+    amp = amp_1h  # 最近 60 分钟振幅（%）
 
     direction = None
     if chg >= change_thr:
@@ -196,7 +216,7 @@ def build_html(events, now_bj, watched, checked):
                 '<th style="text-align:left;padding:4px 10px;border-bottom:1px solid #ccc;">品种</th>'
                 '<th style="text-align:right;padding:4px 10px;border-bottom:1px solid #ccc;">现价</th>'
                 '<th style="text-align:right;padding:4px 10px;border-bottom:1px solid #ccc;">24h涨跌</th>'
-                '<th style="text-align:right;padding:4px 10px;border-bottom:1px solid #ccc;">振幅</th>'
+                '<th style="text-align:right;padding:4px 10px;border-bottom:1px solid #ccc;">1h振幅</th>'
                 '<th style="text-align:right;padding:4px 10px;border-bottom:1px solid #ccc;">成交额</th>'
                 '</tr>%s</table>') % (color, title, len(arr), rows)
 
@@ -216,7 +236,7 @@ def build_html(events, now_bj, watched, checked):
 
     body += (
         '<div style="margin-top:18px;padding-top:10px;border-top:1px solid #eee;color:#999;font-size:11px;line-height:1.6;">'
-        '触发规则：24h 涨跌幅 或 24h 振幅 超过各自阈值（见 watchlist_config.json）。<br>'
+        '触发规则：24h 涨跌幅 或 最近1小时振幅 超过各自阈值（见 watchlist_config.json）。<br>'
         '数据源：Gate.io USDT 永续合约（24/7）。⚠低流动性 = 24h 成交额 &lt; 100 万 U，下单注意滑点。<br>'
         '本邮件由 GitHub Actions 自动发送，请勿直接回复。'
         '</div></div>'
@@ -270,15 +290,23 @@ def collect(cfg, verbose=False):
         raise
 
     events = []
-    rows = []      # 全部有效行情（用于 --check/--test 排行）
+    rows = []      # (item, tk, ev, amp_1h)
     missing = []
+
+    # 并行拉 1 小时振幅
+    contracts = [item["symbol"] for item in items]
+    with ThreadPoolExecutor(max_workers=10) as ex:
+        amps = list(ex.map(fetch_1h_amp, contracts))
+    amp_map = dict(zip(contracts, amps))
+
     for item in items:
         tk = tickers.get(item["symbol"])
+        amp_1h = amp_map.get(item["symbol"])
         if not tk:
             missing.append(item["symbol"])
             continue
-        ev = evaluate(item, tk)
-        rows.append((item, tk, ev))
+        ev = evaluate(item, tk, amp_1h)
+        rows.append((item, tk, ev, amp_1h))
         if ev:
             events.append(ev)
         elif verbose:
@@ -317,14 +345,11 @@ def run_check():
         print("[提示] 无行情：%s" % " ".join(missing))
 
     rows.sort(key=lambda r: abs((r[2]["change_pct"] if r[2] else fnum(r[1].get("change_percentage"))) or 0), reverse=True)
-    print("%-16s%-12s%-10s%-10s%-10s%-10s%-12s" % ("合约", "名称", "现价", "24h涨跌", "振幅", "阈值涨跌", "成交额"))
-    for item, tk, ev in rows:
+    print("%-16s%-12s%-10s%-10s%-10s%-10s%-12s" % ("合约", "名称", "现价", "24h涨跌", "1h振幅", "阈值涨跌", "成交额"))
+    for item, tk, ev, amp_1h in rows:
         last = fnum(tk.get("last"))
         chg = fnum(tk.get("change_percentage"))
-        high = fnum(tk.get("high_24h"))
-        low = fnum(tk.get("low_24h"))
-        prev = (last / (1.0 + chg / 100.0)) if (last and chg is not None and chg > -99.0) else None
-        amp = ((high - low) / prev * 100.0) if (high is not None and low is not None and prev and prev > 0) else None
+        amp = amp_1h
         hit = "★" if ev else ""
         print("%-16s%-12s%-10s%-9s%-9s%-9s%-11s%s" % (
             item["symbol"], item.get("name", ""),
@@ -350,10 +375,9 @@ def run_test():
     test_events = list(events)
     if not test_events:
         rows.sort(key=lambda r: abs(fnum(r[1].get("change_percentage")) or 0), reverse=True)
-        for item, tk, _ in rows[:10]:
+        for item, tk, _, amp_1h in rows[:10]:
             chg = fnum(tk.get("change_percentage"))
-            prev = (fnum(tk.get("last")) / (1.0 + chg / 100.0)) if chg and chg > -99.0 else None
-            amp = ((fnum(tk.get("high_24h")) - fnum(tk.get("low_24h"))) / prev * 100.0) if prev and prev > 0 else None
+            amp = amp_1h
             test_events.append({
                 "symbol": item["symbol"], "name": item.get("name", ""), "group": item.get("group", ""),
                 "price": fnum(tk.get("last")), "change_pct": chg, "amplitude_pct": amp,
