@@ -1,3 +1,10 @@
 __pycache__/
 *.pyc
 .DS_Store
+
+# 密钥和本地运行时文件，绝不提交到公开仓库
+.env
+logs/
+state/eth_alerts.json
+state/alerts.json
+state/last_run.json
