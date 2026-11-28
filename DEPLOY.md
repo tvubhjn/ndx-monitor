@@ -31,8 +31,8 @@ GitHub Actions 免费版的定时任务会被降频（每天只跑 1~2 次），
 # 1. 克隆项目
 git clone https://github.com/tvubhjn/ndx-monitor.git /opt/market-monitor
 
-# 2. 一键部署（把最后的 16 位授权码换成你的 QQ 邮箱授权码）
-cd /opt/market-monitor && bash deploy.sh btsniatrxstidhih
+# 2. 一键部署（把 <你的16位QQ邮箱授权码> 换成你自己的）
+cd /opt/market-monitor && bash deploy.sh <你的16位QQ邮箱授权码>
 ```
 
 `deploy.sh` 会自动完成：

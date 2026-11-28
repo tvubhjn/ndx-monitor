@@ -16,7 +16,7 @@ SMTP_PASSWORD="${1:-}"
 
 if [ -z "$SMTP_PASSWORD" ]; then
   echo "用法：bash deploy.sh <QQ邮箱授权码16位>"
-  echo "示例：bash deploy.sh btsniatrxstidhih"
+  echo "示例：bash deploy.sh xxxxxxxxxxxxxxxx"
   exit 1
 fi
 
