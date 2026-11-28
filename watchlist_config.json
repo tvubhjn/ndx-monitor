@@ -33,7 +33,10 @@
 
     {"symbol": "YJTECH_USDT", "name": "源杰科技", "group": "A股", "change_pct": 4.0, "amp_pct": 8.0},
     {"symbol": "SMIC_USDT", "name": "中芯国际", "group": "A股", "change_pct": 4.0, "amp_pct": 8.0},
-    {"symbol": "CXMT_USDT", "name": "长鑫科技", "group": "A股", "change_pct": 4.0, "amp_pct": 8.0}
+    {"symbol": "CXMT_USDT", "name": "长鑫科技", "group": "A股", "change_pct": 4.0, "amp_pct": 8.0},
+
+    {"symbol": "ANT_USDT", "name": "蚂蚁集团", "group": "独角兽", "change_pct": 4.0, "amp_pct": 8.0},
+    {"symbol": "CRCL_USDT", "name": "Circle", "group": "独角兽", "change_pct": 4.0, "amp_pct": 8.0}
   ],
   "email": {
     "to": ["2494994336@qq.com"]
