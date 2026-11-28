@@ -1,0 +1,46 @@
+{
+  "symbols": [
+    {"symbol": "XAU_USDT", "name": "黄金", "group": "商品", "change_pct": 0.5, "amp_pct": 2.0},
+    {"symbol": "XAG_USDT", "name": "白银", "group": "商品", "change_pct": 0.8, "amp_pct": 3.0},
+    {"symbol": "CL_USDT", "name": "原油", "group": "商品", "change_pct": 1.5, "amp_pct": 5.0},
+
+    {"symbol": "ETH_USDT", "name": "以太坊", "group": "加密", "change_pct": 2.0, "amp_pct": 6.0},
+    {"symbol": "HYPE_USDT", "name": "Hyperliquid", "group": "加密", "change_pct": 3.0, "amp_pct": 8.0},
+
+    {"symbol": "SOXL_USDT", "name": "三倍半导体", "group": "杠杆ETF", "change_pct": 2.0, "amp_pct": 10.0},
+
+    {"symbol": "AAPL_USDT", "name": "苹果", "group": "七姐妹", "change_pct": 1.2, "amp_pct": 4.0},
+    {"symbol": "MSFT_USDT", "name": "微软", "group": "七姐妹", "change_pct": 1.2, "amp_pct": 4.0},
+    {"symbol": "GOOGL_USDT", "name": "谷歌", "group": "七姐妹", "change_pct": 1.2, "amp_pct": 4.0},
+    {"symbol": "AMZN_USDT", "name": "亚马逊", "group": "七姐妹", "change_pct": 1.5, "amp_pct": 4.5},
+    {"symbol": "META_USDT", "name": "Meta", "group": "七姐妹", "change_pct": 1.5, "amp_pct": 4.5},
+    {"symbol": "NVDA_USDT", "name": "英伟达", "group": "七姐妹", "change_pct": 2.0, "amp_pct": 6.0},
+    {"symbol": "TSLA_USDT", "name": "特斯拉", "group": "七姐妹", "change_pct": 2.0, "amp_pct": 6.0},
+
+    {"symbol": "MRVL_USDT", "name": "美满电子", "group": "美股", "change_pct": 4.0, "amp_pct": 8.0},
+    {"symbol": "SNDK_USDT", "name": "闪迪", "group": "美股", "change_pct": 4.0, "amp_pct": 8.0},
+    {"symbol": "LITE_USDT", "name": "鲁门特姆", "group": "美股", "change_pct": 4.0, "amp_pct": 8.0},
+    {"symbol": "ALAB_USDT", "name": "Astera Labs", "group": "美股", "change_pct": 4.0, "amp_pct": 8.0},
+    {"symbol": "DELL_USDT", "name": "戴尔", "group": "美股", "change_pct": 4.0, "amp_pct": 8.0},
+    {"symbol": "SMCI_USDT", "name": "超微电脑", "group": "美股", "change_pct": 4.0, "amp_pct": 8.0},
+    {"symbol": "INTC_USDT", "name": "英特尔", "group": "美股", "change_pct": 4.0, "amp_pct": 8.0},
+    {"symbol": "NBIS_USDT", "name": "Nebius", "group": "美股", "change_pct": 4.0, "amp_pct": 8.0},
+    {"symbol": "CRWV_USDT", "name": "CoreWeave", "group": "美股", "change_pct": 4.0, "amp_pct": 8.0},
+    {"symbol": "MRNA_USDT", "name": "莫德纳", "group": "美股", "change_pct": 4.0, "amp_pct": 8.0},
+
+    {"symbol": "SAMSUNG_USDT", "name": "三星电子", "group": "韩股", "change_pct": 2.0, "amp_pct": 6.0},
+    {"symbol": "SKHYNIX_USDT", "name": "SK海力士", "group": "韩股", "change_pct": 2.5, "amp_pct": 6.0},
+
+    {"symbol": "YJTECH_USDT", "name": "源杰科技", "group": "A股", "change_pct": 4.0, "amp_pct": 8.0},
+    {"symbol": "SMIC_USDT", "name": "中芯国际", "group": "A股", "change_pct": 4.0, "amp_pct": 8.0},
+    {"symbol": "CXMT_USDT", "name": "长鑫科技", "group": "A股", "change_pct": 4.0, "amp_pct": 8.0}
+  ],
+  "email": {
+    "to": ["2494994336@qq.com"]
+  },
+  "smtp": {
+    "host": "smtp.qq.com",
+    "port": 465,
+    "user": ""
+  }
+}

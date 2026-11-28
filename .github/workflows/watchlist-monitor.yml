@@ -1,0 +1,40 @@
+name: watchlist-monitor
+
+on:
+  schedule:
+    # 全天候每 15 分钟尝试触发（商品/加密 24/7 交易）。
+    # 注意：公共仓库 cron 会被 GitHub 降频（实际每天仅 1-2 次），
+    # 如需更实时请改用本地常驻或自托管 runner。
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: '运行模式（自检=check，测试邮件=test，留空=正常监控）'
+        required: false
+        default: ''
+        type: choice
+        options:
+          - ''
+          - check
+          - test
+
+permissions:
+  contents: read
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run watchlist monitor
+        env:
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+        run: python watchlist_monitor.py ${{ inputs.mode == 'check' && '--check' || inputs.mode == 'test' && '--test' || '' }}
