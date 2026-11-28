@@ -1,0 +1,14 @@
+{
+  "symbol": "ETH",
+  "contract": "ETH_USDT",
+  "threshold_pct": 0.7,
+  "cooldown_minutes": 30,
+  "email": {
+    "to": ["2494994336@qq.com"]
+  },
+  "smtp": {
+    "host": "smtp.qq.com",
+    "port": 465,
+    "user": ""
+  }
+}
