@@ -198,7 +198,7 @@ def build_html(events, now_bj, watched, checked):
                 '<th style="text-align:right;padding:4px 10px;border-bottom:1px solid #ccc;">24h涨跌</th>'
                 '<th style="text-align:right;padding:4px 10px;border-bottom:1px solid #ccc;">振幅</th>'
                 '<th style="text-align:right;padding:4px 10px;border-bottom:1px solid #ccc;">成交额</th>'
-                '</tr>%s</table>') % (title, len(arr), rows)
+                '</tr>%s</table>') % (color, title, len(arr), rows)
 
     body = (
         '<div style="font-family:Segoe UI,Microsoft YaHei,Arial,sans-serif;max-width:640px;margin:0 auto;color:#222;">'
