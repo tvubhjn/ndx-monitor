@@ -17,7 +17,7 @@ on:
           - test
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   monitor:
@@ -36,16 +36,3 @@ jobs:
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
         run: python eth_monitor.py ${{ inputs.mode == 'check' && '--check' || inputs.mode == 'test' && '--test' || '' }}
-
-      - name: Commit state
-        if: ${{ !cancelled() }}
-        run: |
-          git config user.name "github-actions"
-          git config user.email "github-actions@github.com"
-          git add state/
-          if git diff --cached --quiet; then
-            echo "state 无变化，跳过提交"
-          else
-            git commit -m "chore: update eth alert state"
-            git push
-          fi
